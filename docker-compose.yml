@@ -1,0 +1,39 @@
+# Local stack: optional MongoDB service (volume mongodb_data) for all-in-Docker demos.
+# The API uses MONGODB_URI from backend/.env (env_file). For DB inside this compose network, set
+# MONGODB_URI=mongodb://mongodb:27017 in backend/.env; for Atlas or host Mongo, use that URI instead.
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env.local
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
+
